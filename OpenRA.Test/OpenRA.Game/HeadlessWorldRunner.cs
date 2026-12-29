@@ -54,7 +54,8 @@ namespace OpenRA.Test
 		public static HeadlessWorldRunner StartMap(string mod, string map, int timeoutSeconds = 60)
 		{
 			var repoRoot = Directory.GetParent(Platform.BinDir.TrimEnd(Path.DirectorySeparatorChar))?.FullName;
-			if (repoRoot == null || !Directory.Exists(Path.Combine(repoRoot, "mods", mod, "maps", map)))
+			var mapPath = repoRoot == null ? null : Path.Combine(repoRoot, "mods", mod, "maps", map);
+			if (mapPath == null || (!Directory.Exists(mapPath) && !File.Exists(mapPath)))
 				Assert.Ignore($"Map '{map}' for mod '{mod}' could not be found next to the engine binaries.");
 
 			var contentDir = Path.Combine(Platform.SupportDir, "Content");
