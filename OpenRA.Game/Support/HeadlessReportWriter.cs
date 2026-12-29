@@ -50,7 +50,7 @@ namespace OpenRA
 			nodes.Add(Leaf("EngineVersion", Game.EngineVersion ?? ""));
 			nodes.Add(Leaf("ModVersion", Game.ModData?.Manifest.Metadata.Version ?? ""));
 			nodes.Add(Leaf("Difficulty", lobbyInfo?.GlobalSettings.OptionOrDefault("difficulty", "") ?? ""));
-			nodes.Add(Leaf("Language", Game.ModData?.Manifest.FluentCulture ?? ""));
+			nodes.Add(Leaf("Language", ResolveLanguage(Game.ModData?.Manifest, Game.Settings?.Player?.Language)));
 
 			var replayPath = ReplayPath(orderManager);
 			if (!string.IsNullOrEmpty(replayPath))
@@ -95,6 +95,24 @@ namespace OpenRA
 					children.AddRange(contributor.WriteHeadlessPlayerReport(player));
 
 				yield return new MiniYamlNode(i.ToStringInvariant(), new MiniYaml("", children));
+			}
+		}
+
+		public static string ResolveLanguage(Manifest manifest, string requestedLanguage)
+		{
+			if (manifest == null)
+				return "";
+
+			try
+			{
+				return FluentProvider.ResolveEffectiveCulture(
+					requestedLanguage,
+					manifest.FluentCulture,
+					manifest.FluentTranslations.Keys);
+			}
+			catch (Exception)
+			{
+				return manifest.FluentCulture ?? "";
 			}
 		}
 
